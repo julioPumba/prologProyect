@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FastBite — Restaurante Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand: #E8430A;
+    --brand-dark: #B83208;
+    --brand-light: #FFF0EB;
+    --surface: #FAFAF8;
+    --card: #FFFFFF;
+    --border: #EBEBEA;
+    --text: #1A1A18;
+    --text-2: #6B6B66;
+    --text-3: #9E9E97;
+    --success: #1A7A4A;
+    --success-bg: #EDFAF3;
+    --danger: #C0321B;
+    --danger-bg: #FEF0ED;
+    --warning: #9A5900;
+    --warning-bg: #FFF7E6;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--text);
+    color: #fff;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+  .logo span { color: var(--brand); }
+
+  .cart-btn {
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 1.1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s;
+  }
+  .cart-btn:hover { background: var(--brand-dark); }
+  .cart-badge {
+    background: #fff;
+    color: var(--brand);
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--text);
+    color: #fff;
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: var(--brand);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .hero h1 em { color: var(--brand); font-style: normal; }
+  .hero p {
+    color: rgba(255,255,255,0.6);
+    font-size: 1rem;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* LAYOUT */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+  }
+
+  @media (max-width: 860px) {
+    .main-layout { grid-template-columns: 1fr; }
+    .sidebar { order: -1; }
+  }
+
+  /* CATEGORY FILTER */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .filter-btn {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+
+  /* PRODUCT GRID */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  .product-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex;
+    flex-direction: column;
+  }
+  .product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.07);
+  }
+
+  .product-emoji {
+    background: var(--brand-light);
+    text-align: center;
+    padding: 1.5rem 1rem 1rem;
+    font-size: 2.8rem;
+    line-height: 1;
+  }
+
+  .product-info {
+    padding: 0.85rem 1rem 1rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .product-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .product-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .product-price {
+    font-weight: 600;
+    color: var(--brand);
+    font-size: 1rem;
+  }
+
+  .stock-badge {
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .stock-normal { background: var(--success-bg); color: var(--success); }
+  .stock-low    { background: var(--warning-bg); color: var(--warning); }
+  .stock-critical { background: var(--danger-bg); color: var(--danger); }
+  .stock-out    { background: #F0F0EE; color: var(--text-3); }
+
+  .limit-info {
+    font-size: 0.75rem;
+    color: var(--text-3);
+    margin-bottom: 10px;
+  }
+
+  .qty-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .qty-btn {
+    width: 28px; height: 28px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.1s;
+  }
+  .qty-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .qty-display {
+    font-weight: 600;
+    min-width: 24px;
+    text-align: center;
+    font-size: 0.95rem;
+  }
+
+  .add-btn {
+    width: 100%;
+    padding: 8px;
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin-top: auto;
+    transition: background 0.15s;
+  }
+  .add-btn:hover { background: var(--brand-dark); }
+  .add-btn:disabled { background: var(--border); color: var(--text-3); cursor: not-allowed; }
+
+  /* TOAST */
+  #toast-container {
+    position: fixed;
+    top: 80px;
+    right: 1.5rem;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    padding: 12px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    max-width: 340px;
+    animation: slideIn 0.25s ease, fadeOut 0.3s ease 2.5s forwards;
+    pointer-events: none;
+    border-left: 4px solid;
+  }
+  .toast-success { background: var(--success-bg); color: var(--success); border-color: var(--success); }
+  .toast-error   { background: var(--danger-bg);  color: var(--danger);  border-color: var(--danger); }
+  .toast-warn    { background: var(--warning-bg); color: var(--warning); border-color: var(--warning); }
+
+  @keyframes slideIn { from { transform: translateX(100%); opacity:0; } to { transform: translateX(0); opacity:1; } }
+  @keyframes fadeOut { from { opacity:1; } to { opacity:0; } }
+
+  /* SIDEBAR CART */
+  .sidebar {
+    position: sticky;
+    top: 80px;
+    height: fit-content;
+  }
+
+  .cart-panel {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .cart-header {
+    background: var(--text);
+    color: #fff;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cart-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .cart-items {
+    padding: 0.75rem 1.25rem;
+    min-height: 80px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  .cart-empty {
+    text-align: center;
+    padding: 2rem 0;
+    color: var(--text-3);
+    font-size: 0.875rem;
+  }
+  .cart-empty-icon { font-size: 2rem; margin-bottom: 8px; }
+
+  .cart-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    animation: popIn 0.2s ease;
+  }
+  .cart-item:last-child { border-bottom: none; }
+  @keyframes popIn { from { transform: scale(0.95); opacity:0; } to { transform: scale(1); opacity:1; } }
+
+  .cart-item-emoji { font-size: 1.4rem; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-weight: 500; font-size: 0.875rem; }
+  .cart-item-sub { font-size: 0.75rem; color: var(--text-3); }
+  .cart-item-price { font-weight: 600; font-size: 0.9rem; color: var(--brand); }
+  .cart-remove {
+    background: none; border: none; color: var(--text-3);
+    cursor: pointer; font-size: 1rem; padding: 2px 6px;
+    border-radius: 4px; transition: all 0.1s;
+  }
+  .cart-remove:hover { background: var(--danger-bg); color: var(--danger); }
+
+  .cart-footer {
+    padding: 1rem 1.25rem;
+    border-top: 1.5px solid var(--border);
+  }
+  .cart-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .cart-total-label { font-size: 0.875rem; color: var(--text-2); }
+  .cart-total-value {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: var(--text);
+  }
+
+  .checkout-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .checkout-btn:hover { background: var(--brand-dark); }
+  .checkout-btn:disabled { background: var(--border); color: var(--text-3); cursor: not-allowed; }
+
+  /* PROLOG PANEL */
+  .prolog-panel {
+    margin-top: 1rem;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .prolog-header {
+    background: #1E2832;
+    color: #A8E6CF;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .prolog-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #A8E6CF;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+  .prolog-log {
+    background: #0F1923;
+    color: #CBD5DC;
+    padding: 0.75rem 1rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    max-height: 200px;
+    overflow-y: auto;
+    line-height: 1.6;
+  }
+  .pl-query { color: #7EC8E3; }
+  .pl-ok    { color: #A8E6CF; }
+  .pl-err   { color: #F4A49A; }
+  .pl-warn  { color: #FFD79C; }
+  .pl-muted { color: #4A5568; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 2rem;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+  }
+  .modal-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .modal h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+  }
+  .modal p { color: var(--text-2); font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .modal-close {
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-3);
+    font-size: 0.8rem;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  footer strong { color: var(--text-2); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Fast<span>Bite</span></div>
+  <button class="cart-btn" onclick="scrollToCart()">
+    🛒 Carrito
+    <span class="cart-badge" id="cart-count">0</span>
+  </button>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Sistema Experto QA</div>
+  <h1>Pide lo que <em>quieras</em>,<br>nosotros controlamos el stock</h1>
+  <p>Nuestro motor lógico en Prolog valida cada compra en tiempo real para garantizar disponibilidad justa.</p>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+
+  <!-- PRODUCTS SECTION -->
+  <div>
+    <div class="filter-row" id="filter-row">
+      <button class="filter-btn active" onclick="filterCat('todos',this)">Todos</button>
+      <button class="filter-btn" onclick="filterCat('comida_principal',this)">Platos</button>
+      <button class="filter-btn" onclick="filterCat('acompanamiento',this)">Acompañamientos</button>
+      <button class="filter-btn" onclick="filterCat('bebida',this)">Bebidas</button>
+      <button class="filter-btn" onclick="filterCat('combo',this)">Combos</button>
+    </div>
+
+    <div class="products-grid" id="products-grid"></div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <!-- CART -->
+    <div class="cart-panel">
+      <div class="cart-header">
+        <h2>Tu pedido</h2>
+        <span id="items-label" style="font-size:0.8rem;color:rgba(255,255,255,0.5)">0 items</span>
+      </div>
+      <div class="cart-items" id="cart-items">
+        <div class="cart-empty">
+          <div class="cart-empty-icon">🛒</div>
+          <div>Tu carrito está vacío</div>
+        </div>
+      </div>
+      <div class="cart-footer">
+        <div class="cart-total-row">
+          <span class="cart-total-label">Total estimado</span>
+          <span class="cart-total-value" id="cart-total">$0</span>
+        </div>
+        <button class="checkout-btn" id="checkout-btn" disabled onclick="checkout()">
+          Finalizar pedido
+        </button>
+      </div>
+    </div>
+
+    <!-- PROLOG MOTOR LOG -->
+    <div class="prolog-panel">
+      <div class="prolog-header">
+        <div class="prolog-dot"></div>
+        Motor Prolog — Log QA
+      </div>
+      <div class="prolog-log" id="prolog-log">
+        <div class="pl-muted">% Sistema experto inicializado</div>
+        <div class="pl-muted">% Esperando consultas...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CHECKOUT -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <h3>¡Pedido confirmado!</h3>
+    <p id="modal-msg">Tu pedido ha sido registrado exitosamente. El inventario fue actualizado.</p>
+    <button class="modal-close" onclick="closeModal()">Hacer otro pedido</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>FastBite</strong> · Sistema Experto de Inventario · Motor lógico: <strong>Prolog</strong><br>
+  Proyecto académico — Programación Lógica · 2026
+</footer>
+
+<script>
+// ============================================================
+//  BASE DE DATOS (espejo del .pl en Prolog)
+// ============================================================
+const INVENTARIO = {
+  hamburguesa_clasica:  { nombre: "Hamburguesa Clásica",  emoji: "🍔", stock: 15, limite: 5,  precio: 8500,  cat: "comida_principal" },
+  hamburguesa_doble:    { nombre: "Hamburguesa Doble",    emoji: "🍔", stock: 10, limite: 3,  precio: 12000, cat: "comida_principal" },
+  hot_dog:              { nombre: "Hot Dog",              emoji: "🌭", stock: 20, limite: 6,  precio: 6000,  cat: "comida_principal" },
+  pizza_personal:       { nombre: "Pizza Personal",       emoji: "🍕", stock: 12, limite: 4,  precio: 10500, cat: "comida_principal" },
+  alitas_bbq:           { nombre: "Alitas BBQ",           emoji: "🍗", stock: 8,  limite: 3,  precio: 14000, cat: "comida_principal" },
+  papas_fritas:         { nombre: "Papas Fritas",         emoji: "🍟", stock: 25, limite: 8,  precio: 4500,  cat: "acompanamiento" },
+  nuggets_pollo:        { nombre: "Nuggets de Pollo",     emoji: "🍗", stock: 18, limite: 6,  precio: 7000,  cat: "acompanamiento" },
+  refresco_grande:      { nombre: "Refresco Grande",      emoji: "🥤", stock: 30, limite: 5,  precio: 3500,  cat: "bebida" },
+  malteada:             { nombre: "Malteada",             emoji: "🥛", stock: 14, limite: 4,  precio: 5500,  cat: "bebida" },
+  combo_familiar:       { nombre: "Combo Familiar",       emoji: "🎁", stock: 6,  limite: 2,  precio: 28000, cat: "combo" },
+};
+
+// carrito: { id: { cantidad } }
+const carrito = {};
+let currentFilter = 'todos';
+
+// ============================================================
+//  MOTOR LOGICO PROLOG (traducido a JS para validacion live)
+//  Refleja exactamente las reglas del .pl
+// ============================================================
+const PrologEngine = {
+  // Hecho: inventario(Producto, Stock, Limite)
+  inventario(id) { return INVENTARIO[id] || null; },
+
+  // REGLA: producto_registrado
+  productoRegistrado(id) { return !!this.inventario(id); },
+
+  // REGLA: hay_stock
+  hayStock(id) {
+    const p = this.inventario(id);
+    return p && p.stock > 0;
+  },
+
+  // REGLA: cantidad_disponible
+  cantidadDisponible(id, cant) {
+    const p = this.inventario(id);
+    return p && cant > 0 && cant <= p.stock;
+  },
+
+  // REGLA: no_excede_carrito
+  noExcedeCarrito(id, enCarrito, nuevaCant) {
+    const p = this.inventario(id);
+    return p && (enCarrito + nuevaCant) <= p.limite;
+  },
+
+  // REGLA: stock_suficiente_acumulado
+  stockSuficienteAcumulado(id, enCarrito, nuevaCant) {
+    const p = this.inventario(id);
+    return p && (enCarrito + nuevaCant) <= p.stock;
+  },
+
+  // REGLA CENTRAL: validar_compra/5
+  // Retorna { estado, motivo }
+  validarCompra(id, enCarrito, nuevaCant) {
+    const query = `validar_compra(${id}, ${enCarrito}, ${nuevaCant}, Estado, Motivo)`;
+
+    if (!this.productoRegistrado(id))
+      return { estado: 'rechazado', motivo: 'Error: el producto no existe en el inventario', query };
+
+    if (!this.hayStock(id))
+      return { estado: 'rechazado', motivo: 'Error: producto agotado, sin unidades disponibles', query };
+
+    if (!this.cantidadDisponible(id, nuevaCant))
+      return { estado: 'rechazado', motivo: 'Error: la cantidad solicitada supera el stock físico actual', query };
+
+    if (!this.noExcedeCarrito(id, enCarrito, nuevaCant)) {
+      if (enCarrito === 0)
+        return { estado: 'rechazado', motivo: 'Error: cantidad excede el límite máximo permitido por cliente', query };
+      else
+        return { estado: 'rechazado', motivo: 'Error: ya tienes este producto en el carrito y la suma supera el límite', query };
+    }
+
+    if (!this.stockSuficienteAcumulado(id, enCarrito, nuevaCant))
+      return { estado: 'rechazado', motivo: 'Error: stock insuficiente para el pedido acumulado', query };
+
+    return { estado: 'aprobado', motivo: 'Compra válida: stock disponible y dentro del límite permitido', query };
+  },
+
+  // REGLA: alerta_stock
+  alertaStock(id) {
+    const p = this.inventario(id);
+    if (!p || p.stock === 0) return 'agotado';
+    if (p.stock <= 3) return 'critico';
+    if (p.stock <= 8) return 'bajo';
+    return 'normal';
+  }
+};
+
+// ============================================================
+//  UI HELPERS
+// ============================================================
+function formatPrice(n) {
+  return '$' + n.toLocaleString('es-CO');
+}
+
+function stockBadge(id) {
+  const nivel = PrologEngine.alertaStock(id);
+  const p = INVENTARIO[id];
+  const map = {
+    normal:  ['stock-normal', `${p.stock} disponibles`],
+    bajo:    ['stock-low',    `Solo ${p.stock} left`],
+    critico: ['stock-critical', `¡Solo ${p.stock}!`],
+    agotado: ['stock-out',    'Agotado'],
+  };
+  const [cls, txt] = map[nivel];
+  return `<span class="stock-badge ${cls}">${txt}</span>`;
+}
+
+function addPrologLog(query, estado, motivo) {
+  const log = document.getElementById('prolog-log');
+  const ts = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  const qLine  = document.createElement('div');
+  qLine.className = 'pl-query';
+  qLine.textContent = `[${ts}] ?- ${query}.`;
+
+  const rLine = document.createElement('div');
+  rLine.className = estado === 'aprobado' ? 'pl-ok' : 'pl-err';
+  rLine.textContent = `    Estado = ${estado},`;
+
+  const mLine = document.createElement('div');
+  mLine.className = estado === 'aprobado' ? 'pl-ok' : 'pl-err';
+  mLine.textContent = `    Motivo = '${motivo}'.`;
+
+  const sep = document.createElement('div');
+  sep.className = 'pl-muted';
+  sep.textContent = '';
+
+  log.append(qLine, rLine, mLine, sep);
+  log.scrollTop = log.scrollHeight;
+}
+
+function showToast(msg, type = 'success') {
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.textContent = msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ============================================================
+//  RENDER PRODUCTS
+// ============================================================
+function getQtyInCart(id) {
+  return carrito[id] ? carrito[id].cantidad : 0;
+}
+
+function renderProducts() {
+  const grid = document.getElementById('products-grid');
+  grid.innerHTML = '';
+
+  Object.entries(INVENTARIO).forEach(([id, p]) => {
+    if (currentFilter !== 'todos' && p.cat !== currentFilter) return;
+
+    const nivel = PrologEngine.alertaStock(id);
+    const agotado = nivel === 'agotado';
+    const enCarrito = getQtyInCart(id);
+    const maxAdicional = Math.min(p.limite - enCarrito, p.stock - enCarrito);
+
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.id = `card-${id}`;
+    card.innerHTML = `
+      <div class="product-emoji">${p.emoji}</div>
+      <div class="product-info">
+        <div class="product-name">${p.nombre}</div>
+        <div class="product-meta">
+          <span class="product-price">${formatPrice(p.precio)}</span>
+          ${stockBadge(id)}
+        </div>
+        <div class="limit-info">Límite: ${p.limite} por cliente${enCarrito > 0 ? ` · En carrito: ${enCarrito}` : ''}</div>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty('${id}', -1)">−</button>
+          <span class="qty-display" id="qty-${id}">1</span>
+          <button class="qty-btn" onclick="changeQty('${id}', +1)">+</button>
+        </div>
+        <button class="add-btn" id="btn-${id}" onclick="addToCart('${id}')" ${agotado ? 'disabled' : ''}>
+          ${agotado ? 'Agotado' : 'Agregar al pedido'}
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function changeQty(id, delta) {
+  const el = document.getElementById(`qty-${id}`);
+  if (!el) return;
+  const p = INVENTARIO[id];
+  const enCarrito = getQtyInCart(id);
+  let val = parseInt(el.textContent) + delta;
+  const maxAllowed = Math.min(p.limite - enCarrito, p.stock - enCarrito);
+  val = Math.max(1, Math.min(val, Math.max(1, maxAllowed)));
+  el.textContent = val;
+}
+
+// ============================================================
+//  ADD TO CART con validacion Prolog
+// ============================================================
+function addToCart(id) {
+  const qtyEl = document.getElementById(`qty-${id}`);
+  const nuevaCant = parseInt(qtyEl.textContent);
+  const enCarrito = getQtyInCart(id);
+
+  const result = PrologEngine.validarCompra(id, enCarrito, nuevaCant);
+  addPrologLog(result.query, result.estado, result.motivo);
+
+  if (result.estado === 'rechazado') {
+    showToast(result.motivo, 'error');
+    return;
+  }
+
+  // Aprobar
+  if (carrito[id]) {
+    carrito[id].cantidad += nuevaCant;
+  } else {
+    carrito[id] = { cantidad: nuevaCant };
+  }
+
+  showToast(`✓ ${INVENTARIO[id].nombre} × ${nuevaCant} agregado`, 'success');
+  renderCart();
+  renderProducts(); // refresh stock badges + limit info
+}
+
+// ============================================================
+//  CART RENDER
+// ============================================================
+function renderCart() {
+  const container = document.getElementById('cart-items');
+  const keys = Object.keys(carrito);
+
+  document.getElementById('cart-count').textContent = keys.length;
+  document.getElementById('items-label').textContent = `${keys.length} item${keys.length !== 1 ? 's' : ''}`;
+
+  if (keys.length === 0) {
+    container.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">🛒</div><div>Tu carrito está vacío</div></div>`;
+    document.getElementById('cart-total').textContent = '$0';
+    document.getElementById('checkout-btn').disabled = true;
+    return;
+  }
+
+  let total = 0;
+  container.innerHTML = '';
+
+  keys.forEach(id => {
+    const p = INVENTARIO[id];
+    const c = carrito[id];
+    const subtotal = p.precio * c.cantidad;
+    total += subtotal;
+
+    const item = document.createElement('div');
+    item.className = 'cart-item';
+    item.innerHTML = `
+      <span class="cart-item-emoji">${p.emoji}</span>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${p.nombre}</div>
+        <div class="cart-item-sub">${c.cantidad} × ${formatPrice(p.precio)}</div>
+      </div>
+      <span class="cart-item-price">${formatPrice(subtotal)}</span>
+      <button class="cart-remove" onclick="removeFromCart('${id}')" title="Eliminar">✕</button>
+    `;
+    container.appendChild(item);
+  });
+
+  document.getElementById('cart-total').textContent = formatPrice(total);
+  document.getElementById('checkout-btn').disabled = false;
+}
+
+function removeFromCart(id) {
+  delete carrito[id];
+  renderCart();
+  renderProducts();
+  addPrologLog(`retract(en_carrito(${id}, _))`, 'aprobado', 'Producto eliminado del carrito y límite liberado');
+}
+
+// ============================================================
+//  CHECKOUT
+// ============================================================
+function checkout() {
+  const keys = Object.keys(carrito);
+  if (keys.length === 0) return;
+
+  let total = 0;
+  keys.forEach(id => {
+    const p = INVENTARIO[id];
+    const c = carrito[id];
+    // Descontar del inventario en memoria
+    INVENTARIO[id].stock -= c.cantidad;
+    total += p.precio * c.cantidad;
+    delete carrito[id];
+    addPrologLog(`assert(compra_realizada(${id}, ${c.cantidad})), update_stock`, 'aprobado', `Stock actualizado: ${INVENTARIO[id].stock} unidades restantes`);
+  });
+
+  document.getElementById('modal-msg').textContent =
+    `Pedido por ${formatPrice(total)} confirmado. El inventario fue actualizado en tiempo real.`;
+  document.getElementById('modal-overlay').classList.add('open');
+
+  renderCart();
+  renderProducts();
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// ============================================================
+//  FILTER
+// ============================================================
+function filterCat(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts();
+}
+
+function scrollToCart() {
+  document.getElementById('sidebar').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+renderProducts();
+renderCart();
+addPrologLog('consulta_inicial(inventario, total_productos)', 'aprobado', `Base de hechos cargada: ${Object.keys(INVENTARIO).length} productos registrados`);
+</script>
+</body>
+</html>
