@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FastBite — Restaurante Online</title>
+<title>Crack Restaurant — Restaurante Online</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
@@ -512,7 +512,7 @@
 
 <!-- HEADER -->
 <header>
-  <div class="logo">Fast<span>Bite</span></div>
+  <div class="logo">Crack<span> Restaurant</span></div>
   <button class="cart-btn" onclick="scrollToCart()">
     🛒 Carrito
     <span class="cart-badge" id="cart-count">0</span>
@@ -596,7 +596,7 @@
 
 <!-- FOOTER -->
 <footer>
-  <strong>FastBite</strong> · Sistema Experto de Inventario · Motor lógico: <strong>Prolog</strong><br>
+  <strong>Crack Restaurant</strong> · Sistema Experto de Inventario · Motor lógico: <strong>Prolog</strong><br>
   Proyecto académico — Programación Lógica · 2026
 </footer>
 
@@ -605,16 +605,16 @@
 //  BASE DE DATOS (espejo del .pl en Prolog)
 // ============================================================
 const INVENTARIO = {
-  hamburguesa_clasica:  { nombre: "Hamburguesa Clásica",  emoji: "🍔", stock: 15, limite: 5,  precio: 8500,  cat: "comida_principal" },
-  hamburguesa_doble:    { nombre: "Hamburguesa Doble",    emoji: "🍔", stock: 10, limite: 3,  precio: 12000, cat: "comida_principal" },
-  hot_dog:              { nombre: "Hot Dog",              emoji: "🌭", stock: 20, limite: 6,  precio: 6000,  cat: "comida_principal" },
-  pizza_personal:       { nombre: "Pizza Personal",       emoji: "🍕", stock: 12, limite: 4,  precio: 10500, cat: "comida_principal" },
-  alitas_bbq:           { nombre: "Alitas BBQ",           emoji: "🍗", stock: 8,  limite: 3,  precio: 14000, cat: "comida_principal" },
-  papas_fritas:         { nombre: "Papas Fritas",         emoji: "🍟", stock: 25, limite: 8,  precio: 4500,  cat: "acompanamiento" },
-  nuggets_pollo:        { nombre: "Nuggets de Pollo",     emoji: "🍗", stock: 18, limite: 6,  precio: 7000,  cat: "acompanamiento" },
-  refresco_grande:      { nombre: "Refresco Grande",      emoji: "🥤", stock: 30, limite: 5,  precio: 3500,  cat: "bebida" },
-  malteada:             { nombre: "Malteada",             emoji: "🥛", stock: 14, limite: 4,  precio: 5500,  cat: "bebida" },
-  combo_familiar:       { nombre: "Combo Familiar",       emoji: "🎁", stock: 6,  limite: 2,  precio: 28000, cat: "combo" },
+  hamburguesa_clasica:  { nombre: "Hamburguesa Clásica",  emoji: "🍔", stock: 15, limite: 5,  precio: 10,  cat: "comida_principal" },
+  hamburguesa_doble:    { nombre: "Hamburguesa Doble",    emoji: "🍔", stock: 10, limite: 3,  precio: 20, cat: "comida_principal" },
+  hot_dog:              { nombre: "Hot Dog",              emoji: "🌭", stock: 20, limite: 6,  precio: 12,  cat: "comida_principal" },
+  pizza_personal:       { nombre: "Pizza Personal",       emoji: "🍕", stock: 12, limite: 4,  precio: 25, cat: "comida_principal" },
+  alitas_bbq:           { nombre: "Alitas BBQ",           emoji: "🍗", stock: 8,  limite: 3,  precio: 15, cat: "comida_principal" },
+  papas_fritas:         { nombre: "Papas Fritas",         emoji: "🍟", stock: 25, limite: 8,  precio: 13,  cat: "acompanamiento" },
+  nuggets_pollo:        { nombre: "Nuggets de Pollo",     emoji: "🍗", stock: 18, limite: 6,  precio: 16,  cat: "acompanamiento" },
+  refresco_grande:      { nombre: "Refresco Grande",      emoji: "🥤", stock: 30, limite: 5,  precio: 8,  cat: "bebida" },
+  malteada:             { nombre: "Malteada",             emoji: "🥛", stock: 14, limite: 4,  precio: 11,  cat: "bebida" },
+  combo_familiar:       { nombre: "Combo Familiar",       emoji: "🎁", stock: 6,  limite: 2,  precio: 30, cat: "combo" },
 };
 
 // carrito: { id: { cantidad } }
@@ -697,7 +697,7 @@ const PrologEngine = {
 //  UI HELPERS
 // ============================================================
 function formatPrice(n) {
-  return '$' + n.toLocaleString('es-CO');
+  return '$ ' + n.toFixed(0);
 }
 
 function stockBadge(id) {
