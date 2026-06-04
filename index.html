@@ -630,54 +630,54 @@ const PrologEngine = {
   inventario(id) { return INVENTARIO[id] || null; },
 
   // REGLA: producto_registrado
-  productoRegistrado(id) { return !!this.inventario(id); },
+  articuloEnCarta(id) { return !!this.inventario(id); },
 
   // REGLA: hay_stock
-  hayStock(id) {
+  hayUnidades(id) {
     const p = this.inventario(id);
     return p && p.stock > 0;
   },
 
   // REGLA: cantidad_disponible
-  cantidadDisponible(id, cant) {
+  cantidadEnRango(id, cant) {
     const p = this.inventario(id);
     return p && cant > 0 && cant <= p.stock;
   },
 
   // REGLA: no_excede_carrito
-  noExcedeCarrito(id, enCarrito, nuevaCant) {
+  noSuperaLimiteCarrito(id, enCarrito, nuevaCant) {
     const p = this.inventario(id);
     return p && (enCarrito + nuevaCant) <= p.limite;
   },
 
   // REGLA: stock_suficiente_acumulado
-  stockSuficienteAcumulado(id, enCarrito, nuevaCant) {
+  stockAlcanza(id, enCarrito, nuevaCant) {
     const p = this.inventario(id);
     return p && (enCarrito + nuevaCant) <= p.stock;
   },
 
   // REGLA CENTRAL: validar_compra/5
   // Retorna { estado, motivo }
-  validarCompra(id, enCarrito, nuevaCant) {
-    const query = `validar_compra(${id}, ${enCarrito}, ${nuevaCant}, Estado, Motivo)`;
+  validarPedido(id, enCarrito, nuevaCant) {
+    const query = `validar_pedido(${id}, ${enCarrito}, ${nuevaCant}, Estado, Motivo)`;
 
-    if (!this.productoRegistrado(id))
-      return { estado: 'rechazado', motivo: 'Error: el producto no existe en el inventario', query };
+    if (!this.articuloEnCarta(id))
+      return { estado: 'rechazado', motivo: 'Error: ese articulo no existe en nuestra carta', query };
 
-    if (!this.hayStock(id))
-      return { estado: 'rechazado', motivo: 'Error: producto agotado, sin unidades disponibles', query };
+    if (!this.hayUnidades(id))
+      return { estado: 'rechazado', motivo: 'Error: articulo agotado, no quedan unidades en cocina', query };
 
-    if (!this.cantidadDisponible(id, nuevaCant))
-      return { estado: 'rechazado', motivo: 'Error: la cantidad solicitada supera el stock físico actual', query };
+    if (!this.cantidadEnRango(id, nuevaCant))
+      return { estado: 'rechazado', motivo: 'Error: la cantidad pedida supera el stock fisico actual', query };
 
-    if (!this.noExcedeCarrito(id, enCarrito, nuevaCant)) {
+    if (!this.noSuperaLimiteCarrito(id, enCarrito, nuevaCant)) {
       if (enCarrito === 0)
-        return { estado: 'rechazado', motivo: 'Error: cantidad excede el límite máximo permitido por cliente', query };
+        return { estado: 'rechazado', motivo: 'Error: supera el maximo permitido por cliente', query };
       else
-        return { estado: 'rechazado', motivo: 'Error: ya tienes este producto en el carrito y la suma supera el límite', query };
+        return { estado: 'rechazado', motivo: 'Error: ya tienes ese articulo y la suma supera el limite', query };
     }
 
-    if (!this.stockSuficienteAcumulado(id, enCarrito, nuevaCant))
+    if (!this.stockAlcanza(id, enCarrito, nuevaCant))
       return { estado: 'rechazado', motivo: 'Error: stock insuficiente para el pedido acumulado', query };
 
     return { estado: 'aprobado', motivo: 'Compra válida: stock disponible y dentro del límite permitido', query };
@@ -809,7 +809,7 @@ function addToCart(id) {
   const nuevaCant = parseInt(qtyEl.textContent);
   const enCarrito = getQtyInCart(id);
 
-  const result = PrologEngine.validarCompra(id, enCarrito, nuevaCant);
+  const result = PrologEngine.validarPedido(id, enCarrito, nuevaCant);
   addPrologLog(result.query, result.estado, result.motivo);
 
   if (result.estado === 'rechazado') {
@@ -929,7 +929,7 @@ function scrollToCart() {
 // ============================================================
 renderProducts();
 renderCart();
-addPrologLog('consulta_inicial(inventario, total_productos)', 'aprobado', `Base de hechos cargada: ${Object.keys(INVENTARIO).length} productos registrados`);
+addPrologLog('consulta_inicial(inventario, total_articulos)', 'aprobado', `Base de hechos cargada: ${Object.keys(INVENTARIO).length} productos registrados`);
 </script>
 </body>
 </html>
